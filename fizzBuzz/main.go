@@ -2,29 +2,34 @@ package main
 
 import "fmt"
 
+type Season int8
+
+const (
+	A Season = iota + 1
+	B
+	C
+	D
+)
+
+func (s Season) String() string {
+	// по значению s верни название сезона
+	switch s {
+	case A:
+		return "Winter"
+	case B:
+		return "Spring"
+	case C:
+		return "Summer"
+	case D:
+		return "Autumn"
+	default:
+		return "NO value"
+	}
+}
 func main() {
-
-	var num int
-	fmt.Println("Введите число")
-	if _, err := fmt.Scan(&num); err != nil {
-		fmt.Printf("Значение должно быть числом")
-		return
-	}
-
-	for x := 1; x <= num; x++ {
-
-		switch {
-
-		case (x%3 == 0) && (x%5 == 0):
-			fmt.Printf("%d, FizzBuzz\n", x)
-		case x%3 == 0:
-			fmt.Printf("%d, Fizz\n", x)
-		case x%5 == 0:
-			fmt.Printf("%d, Buzz\n", x)
-		default:
-			fmt.Printf("%d\n", x)
-
-		}
-	}
+	var Spring Season
+	Spring = 1
+	fmt.Println(int(Spring)) // 1
+	fmt.Println(Spring)      // "весна"
 
 }
