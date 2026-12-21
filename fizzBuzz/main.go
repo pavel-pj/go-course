@@ -1,35 +1,39 @@
 package main
 
-import "fmt"
-
-type Season int8
-
-const (
-	A Season = iota + 1
-	B
-	C
-	D
+import (
+	"fmt"
+	"strings"
 )
 
-func (s Season) String() string {
-	// по значению s верни название сезона
-	switch s {
-	case A:
-		return "Winter"
-	case B:
-		return "Spring"
-	case C:
-		return "Summer"
-	case D:
-		return "Autumn"
-	default:
-		return "NO value"
-	}
-}
-func main() {
-	var Spring Season
-	Spring = 1
-	fmt.Println(int(Spring)) // 1
-	fmt.Println(Spring)      // "весна"
+type FileMode int
 
+// TODO: задай флаги через 1 << iota
+const (
+	ModeRead FileMode = 1 << iota
+	ModeWrite
+	ModeExecute
+)
+
+func Describe(m FileMode) string {
+	var parts []string
+	// TODO: добавь "read", "write", "execute" для установленных битов
+
+	if m&ModeRead != 0 {
+		parts = append(parts, "read")
+	}
+	if m&ModeWrite != 0 {
+		parts = append(parts, "write")
+	}
+	if m&ModeExecute != 0 {
+		parts = append(parts, "execute")
+	}
+
+	return strings.Join(parts, " ")
+}
+
+func main() {
+	fmt.Println(ModeRead, ModeWrite, ModeExecute)
+	d := Describe(ModeRead + ModeWrite)
+	//Выход: "read write"
+	fmt.Println(d)
 }
