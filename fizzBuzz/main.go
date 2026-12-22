@@ -2,38 +2,31 @@ package main
 
 import (
 	"fmt"
-	"strings"
+	"simd/archsimd"
+	"time"
 )
-
-type FileMode int
-
-// TODO: задай флаги через 1 << iota
-const (
-	ModeRead FileMode = 1 << iota
-	ModeWrite
-	ModeExecute
-)
-
-func Describe(m FileMode) string {
-	var parts []string
-	// TODO: добавь "read", "write", "execute" для установленных битов
-
-	if m&ModeRead != 0 {
-		parts = append(parts, "read")
-	}
-	if m&ModeWrite != 0 {
-		parts = append(parts, "write")
-	}
-	if m&ModeExecute != 0 {
-		parts = append(parts, "execute")
-	}
-
-	return strings.Join(parts, " ")
-}
 
 func main() {
-	fmt.Println(ModeRead, ModeWrite, ModeExecute)
-	d := Describe(ModeRead + ModeWrite)
-	//Выход: "read write"
-	fmt.Println(d)
+	start := time.Now()
+
+	a := []uint8{1, 2, 3, 4, 5, 6, 7, 8,
+		9, 10, 11, 12, 13, 14, 15, 16}
+
+	b := []uint8{10, 10, 10, 10, 10, 10, 10, 10,
+		10, 10, 10, 10, 10, 10, 10, 10}
+
+	x := archsimd.LoadUint8x16(a)
+	y := archsimd.LoadUint8x16(b)
+
+	result := x.Add(y)
+	result.Store(a)
+
+	//for x := 0; x < len(a); x++ {
+	//	a[x] = a[x] + b[x]
+	//}
+
+	elapsed := time.Since(start)
+
+	fmt.Println(a)
+	fmt.Println("Время выполнения:", elapsed)
 }
