@@ -2,36 +2,85 @@ package main
 
 import (
 	"fmt"
-	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
-func cat(s string, n int) string {
+// validator проверяет строку на соответствие некоторому условию
+// и возвращает результат проверки
+type validator func(s string) bool
 
-	l := map[string]int{}
-	str := strings.Builder{}
+// digits возвращает true, если s содержит хотя бы одну цифру
+// согласно unicode.IsDigit(), иначе false
+func digits(s string) bool {
 
 	for _, v := range s {
-		fmt.Println(string(v))
-		key := string(v)
-
-		if _, ok := l[key]; ok {
-			l[key] = l[key] + 1
-		} else {
-			l[key] = 1
+		if unicode.IsDigit(v) {
+			return true
 		}
-
-		if l[key] <= n {
-			str.WriteString(key)
-		}
-
 	}
 
-	return str.String()
+	return false
+}
+
+// letters возвращает true, если s содержит хотя бы одну букву
+// согласно unicode.IsLetter(), иначе false
+func letters(s string) bool {
+	for _, v := range s {
+		if unicode.IsLetter(v) {
+			return true
+		}
+	}
+	return false
+}
+
+// minlen возвращает валидатор, который проверяет, что длина
+// строки согласно utf8.RuneCountInString() не меньше указанной
+func minlen(length int) validator {
+
+	return func(s string) bool {
+
+		if utf8.RuneCountInString(s) < length {
+			return false
+		}
+		return true
+
+	}
+}
+
+// and возвращает валидатор, который проверяет, что все
+// переданные ему валидаторы вернули true
+func and(funcs ...validator) validator {
+
+	return func(s string) bool {
+		for _, fn := range funcs {
+			if !fn(s) {
+				return false
+			}
+		}
+		return true
+	}
+}
+
+// or возвращает валидатор, который проверяет, что хотя бы один
+// переданный ему валидатор вернул true
+func or(funcs ...validator) validator {
+
+	return func(s string) bool {
+		for _, fn := range funcs {
+			if fn(s) {
+				return true
+			}
+		}
+		return false
+	}
 }
 
 func main() {
-	d := cat("ёжёжик", 1) //"awsdeb"
-	fmt.Println(d)
+
+	r := or()("anything")
+
+	fmt.Println(r)
 }
 
 /*
