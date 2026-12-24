@@ -1,46 +1,66 @@
 package main
 
-import "fmt"
+import (
+	"cmp"
+	"fmt"
+	"slices"
+)
 
-type StockItem struct {
-	SKU   string
-	Units int
+// Slot описывает полуоткрытый интервал времени [Start, End) в минутах.
+type Slot struct {
+	Start int
+	End   int
 }
 
-// Сканер прислал остатки с нескольких палет. Исправь Receive. Отрицательные количества замени нулями прямо во входном слайсе. Верни по каждому SKU одну карточку с суммой исправленных количеств.
-func Receive(rows []StockItem) map[string]StockItem {
-	stock := map[string]StockItem{}
+func MergeBusy(slots []Slot) []Slot {
 
-	for i, row := range rows {
+	if len(slots) == 0 {
+		return []Slot{}
+	}
 
-		if rows[i].Units < 0 {
-			rows[i].Units = 0
-		}
+	sorted := make([]Slot, len(slots))
+	var res []Slot
+	copy(sorted, slots)
 
-		if _, ok := stock[row.SKU]; ok {
+	slices.SortFunc(sorted, func(a, b Slot) int {
+		return cmp.Compare(a.Start, b.Start)
+	})
 
-			units := stock[rows[i].SKU].Units + rows[i].Units
-			stock[rows[i].SKU] = StockItem{rows[i].SKU, units}
+	// Записываем первый элемент.
+	res = append(res, sorted[0])
+
+	//fmt.Println("sorted", sorted)
+	for i := 1; i < len(slots); i++ {
+		lastSlot := res[len(res)-1]
+		newSlot := sorted[i]
+
+		//fmt.Println("Текущий res: ", res)
+		//fmt.Printf("Проверка a{%d,%d} b{%d,%d}\n", lastSlot.Start, lastSlot.End, newSlot.Start, newSlot.End)
+		if lastSlot.End >= newSlot.Start && newSlot.End > lastSlot.End {
+			//1. линейный порядок - b после a : МЕРДЖИМ a + b
+			//fmt.Printf("ВНУТРИ ПРОВЕРКИ 1\n")
+			//res = append(res, Slot{Start: sorted[i].Start, End: sorted[i+1].Start})
+			res[len(res)-1] = Slot{Start: lastSlot.Start, End: newSlot.End}
+		} else if lastSlot.Start <= newSlot.Start && lastSlot.End >= newSlot.Start {
+			//2. линейный порядок - b ВНУТРИ a : МЕРДЖИМ a + b
+			//fmt.Printf("ВНУТРИ ПРОВЕРКИ 2\n")
+			res[len(res)-1] = Slot{Start: lastSlot.Start, End: lastSlot.End}
 		} else {
-			stock[rows[i].SKU] = rows[i]
+			res = append(res, Slot{Start: newSlot.Start, End: newSlot.End})
 		}
+
+		//fmt.Println("_____")
 
 	}
-	return stock
+	return res
 }
 
 func main() {
 
-	/*
-			Вход: A: 3, A: -2, A: 4
-		Выход: строки 3, 0, 4 → A: 7
-	*/
-	rows := []StockItem{
-		{SKU: "A", Units: 3},
-		{SKU: "A", Units: -2},
-		{SKU: "A", Units: 4},
-	}
-	d := Receive(rows)
-	fmt.Println(d)
-	fmt.Println(rows)
+	m := []Slot{{9, 12}, {9, 15}, {10, 12}}
+
+	dst := MergeBusy(m)
+
+	fmt.Println("RESULT:", dst)
+
 }
